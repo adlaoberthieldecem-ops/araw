@@ -217,7 +217,7 @@ function openSheet(html){const v=document.createElement('div');v.className='veil
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;
   $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tabs').classList.toggle('reg',mode==='register');
   $('#go').textContent=mode==='login'?'Log in':'Create account';$('#p').autocomplete=mode==='login'?'current-password':'new-password';$('#aerr').textContent=''};
-const mail=u=>u+'@midnightgrill.app';
+const mail=u=>u+'@gmail.com';
 async function submitAuth(){
   const b=$('#go');$('#aerr').textContent='';
   if(!sb){$('#aerr').textContent='Still loading. Try again in a second.';return}
