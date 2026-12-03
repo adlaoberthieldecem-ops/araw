@@ -112,6 +112,10 @@ nav em.bump{animation:bump .35s}
 @keyframes up{from{transform:translateY(100%)}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cancel{width:100%;margin-top:8px;padding:12px;color:var(--mute)}
+.conn{position:absolute;left:16px;top:54px;z-index:2;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.conn i{width:8px;height:8px;border-radius:50%;background:#8fd19e;box-shadow:0 0 8px #8fd19e;animation:blink 2s infinite}
+.conn.off i{background:var(--b5);box-shadow:0 0 8px var(--b5)}
+@keyframes blink{50%{opacity:.35}}
 .acts{display:flex;gap:8px}
 .mini.ed{border-color:var(--line);color:var(--ink)}
 .addbtn{padding:9px 16px;border-radius:30px;background:linear-gradient(135deg,var(--b5),var(--b4));color:#1a0e06;font-weight:600}
@@ -145,7 +149,7 @@ nav em.bump{animation:bump .35s}
 <!-- APP -->
 <main id="app" class="app hidden">
   <div class="scene" id="s2"><div class="sky far"></div><div class="sky"></div><div class="road"></div>
-    <h1 class="brand">Midnight Grill</h1><div class="who"><span id="who"></span><button id="logout">Log out</button></div></div>
+    <h1 class="brand">Midnight Grill</h1><div class="conn" id="conn"><i></i><span></span></div><div class="who"><span id="who"></span><button id="logout">Log out</button></div></div>
   <section id="v-menu" class="sec" style="padding-left:0;padding-right:0">
     <div class="chips" id="chips"></div>
     <div id="menu" style="padding:14px 14px 0"></div>
@@ -171,7 +175,12 @@ nav em.bump{animation:bump .35s}
 </main>
 <div id="toast" class="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+// ====== STEP: PASTE YOUR SUPABASE DETAILS HERE (Project Settings > API) ======
+const SUPABASE_URL="PASTE_YOUR_PROJECT_URL";
+const SUPABASE_KEY="PASTE_YOUR_ANON_PUBLIC_KEY";
+// =============================================================================
 const DEFAULTS=[
 {emoji:'🍔',category:'Burgers',name:'Smoky Cheeseburger',descr:'Double patty, cheddar, smoked sauce',price:159},
 {emoji:'🥓',category:'Burgers',name:'Bacon Stack',descr:'Crispy bacon, caramelized onions, brioche',price:189},
@@ -194,7 +203,7 @@ const php=n=>'₱'+Number(n).toLocaleString(undefined,{maximumFractionDigits:2})
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const fail=e=>{throw new Error(e.message||'Something went wrong.')};
-let sb=null,mode='login',cart={},cat='All',orders=[],dishes=[],user='',timer=null,poll=null;
+let sb=null,online=false,mode='login',cart={},cat='All',orders=[],dishes=[],user='',timer=null,poll=null;
 const byId=id=>dishes.find(d=>d.id==id);
 const carSvg=(cls,color,delay,dur)=>`<svg class="car ${cls}" style="color:${color};animation-delay:${delay}s;${dur?'animation-duration:'+dur+'s':''}"><use href="#car"/></svg>`;
 const COLORS=['#ffb45a','#c98a4b','#8a5a34','#e8d2b0','#a0522d'];
@@ -219,7 +228,8 @@ async function submitAuth(){
   try{
     const r=mode==='login'?await sb.auth.signInWithPassword({email:mail(u),password:p}):await sb.auth.signUp({email:mail(u),password:p});
     if(r.error){let m=r.error.message;if(/invalid login/i.test(m))m='Wrong username or password.';else if(/already/i.test(m))m='That username is already taken.';throw new Error(m)}
-    if(mode==='register')await sb.from('dishes').insert(DEFAULTS);
+    if(!r.data.session)throw new Error('Turn off "Confirm email" in Supabase (Authentication > Providers > Email), then try again.');
+    if(mode==='register'){try{const s=await sb.from('dishes').insert(DEFAULTS);if(s.error)throw s.error}catch(e){toast('Account created, but the menu could not be added: '+e.message)}}
     enter(u);
   }catch(e){$('#aerr').textContent=e.message}finally{b.disabled=false}
 }
@@ -246,7 +256,7 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
 const count=()=>Object.entries(cart).reduce((a,[id,q])=>a+(byId(id)?q:0),0);
 const sub=()=>Object.entries(cart).reduce((a,[id,q])=>a+(byId(id)?q*byId(id).price:0),0);
 
-/* ---------- dishes ---------- */
+/* ---------- dishes (database records) ---------- */
 async function loadDishes(quiet){
   try{const r=await sb.from('dishes').select('*').order('id',{ascending:true});if(r.error)fail(r.error);
     if(JSON.stringify(r.data)===JSON.stringify(dishes)&&quiet)return;
@@ -374,7 +384,7 @@ function orderSheet(o){
   };
 }
 
-/* ---------- data store (saved in this browser) ---------- */
+/* ---------- offline mode: used only until Supabase keys are added (data stays in this phone) ---------- */
 let seq=0;
 function localSB(){
   const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -399,7 +409,11 @@ function localSB(){
 /* ---------- boot ---------- */
 (async()=>{
   $('#auth').classList.remove('hidden');
-  sb=localSB();
+  online=!!window.supabase&&!SUPABASE_URL.startsWith('PASTE');
+  sb=online?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):localSB();
+  $('#conn').classList.toggle('off',!online);
+  $('#conn span').textContent=online?'Connected to cloud database':'Not connected: data stays on this phone';
+  if(!online)$('.tag').textContent='Database not connected yet. Accounts and orders stay on this phone only. Finish the Supabase setup to sync phones.';
   const {data}=await sb.auth.getSession();
   if(data.session)enter(data.session.user.email.split('@')[0]);
 })();
