@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050302">
+<title>Midnight Grill — Food Ordering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f1e3d0;--mute:#a58d76;--b1:#150d08;--b2:#2d1c10;--b3:#5a3920;--b4:#c98a4b;--b5:#ffb45a;--red:#ef6a50;--line:rgba(201,138,75,.2);
+--sk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='100'%3E%3Cg fill='%23251710'%3E%3Crect x='0' y='45' width='38' height='55'/%3E%3Crect x='44' y='20' width='30' height='80'/%3E%3Crect x='80' y='55' width='46' height='45'/%3E%3Crect x='134' y='30' width='34' height='70'/%3E%3Crect x='176' y='60' width='40' height='40'/%3E%3Crect x='224' y='10' width='28' height='90'/%3E%3Crect x='260' y='40' width='44' height='60'/%3E%3Crect x='312' y='25' width='32' height='75'/%3E%3Crect x='352' y='50' width='48' height='50'/%3E%3C/g%3E%3Cg fill='%23ffb45a' opacity='.5'%3E%3Crect x='52' y='30' width='4' height='5'/%3E%3Crect x='62' y='44' width='4' height='5'/%3E%3Crect x='142' y='40' width='4' height='5'/%3E%3Crect x='152' y='58' width='4' height='5'/%3E%3Crect x='232' y='24' width='4' height='5'/%3E%3Crect x='232' y='50' width='4' height='5'/%3E%3Crect x='322' y='38' width='4' height='5'/%3E%3Crect x='270' y='56' width='4' height='5'/%3E%3Crect x='14' y='62' width='4' height='5'/%3E%3C/g%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:#050302;color:var(--ink);font:400 15px/1.45 Outfit,system-ui,sans-serif;min-height:100svh;padding-top:env(safe-area-inset-top);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 40vmax at 15% 0%,#3a2312 0,transparent 70%),radial-gradient(50vmax 40vmax at 100% 100%,#2b180b 0,transparent 70%);animation:breathe 12s ease-in-out infinite alternate}
+@keyframes breathe{to{opacity:.55}}
+h1,h2,.pr,.big{font-family:'Big Shoulders Display',sans-serif;font-weight:900;letter-spacing:.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit;color:var(--ink)}
+.hidden{display:none!important}
+
+/* animated road scene */
+.scene{position:relative;overflow:hidden;background:linear-gradient(#0b0604,#1a0f08 70%,#25160c)}
+.sky{position:absolute;left:0;right:0;bottom:40px;top:0;background:var(--sk) repeat-x left bottom/400px 100px;animation:pan 38s linear infinite}
+.sky.far{opacity:.4;background-size:240px 60px;animation-duration:80s;bottom:44px}
+@keyframes pan{to{background-position-x:-400px}}
+.road{position:absolute;left:0;right:0;bottom:0;height:40px;background:#080403;border-top:2px solid var(--b2)}
+.road::after{content:"";position:absolute;left:0;right:0;top:18px;height:3px;background:linear-gradient(90deg,var(--b4) 22px,transparent 22px) 0 0/48px 3px;animation:lane .9s linear infinite}
+@keyframes lane{to{background-position-x:-48px}}
+.car{position:absolute;width:88px;height:37px;bottom:2px;left:-120px;overflow:visible;animation:drive 9s linear infinite}
+.car.b{bottom:16px;width:62px;height:26px;opacity:.8;animation-duration:14s}
+.car.rev{transform:scaleX(-1);animation-name:driveL}
+@keyframes drive{from{left:-130px}to{left:105%}}
+@keyframes driveL{from{left:105%}to{left:-130px}}
+
+/* auth */
+.auth{max-width:440px;margin:0 auto;padding-bottom:30px}
+.auth .scene{height:210px}
+.auth .scene .brand{position:absolute;left:20px;top:26px;z-index:2}
+.brand{font-family:'Big Shoulders Display';font-weight:900;font-size:54px;line-height:.9;background:linear-gradient(100deg,#7a4a26,#ffd9a0 35%,#c98a4b 55%,#ffd9a0 80%,#7a4a26);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+@keyframes sheen{to{background-position:-250% 0}}
+.panel{margin:20px 18px 0;background:rgba(21,13,8,.85);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(12px)}
+.tag{color:var(--mute);margin:0 20px;padding-top:14px}
+.tabs{display:flex;background:#000;border-radius:14px;padding:4px;margin-bottom:12px;position:relative}
+.tabs button{flex:1;padding:10px;border-radius:11px;color:var(--mute);position:relative;z-index:1;transition:color .25s}
+.tabs button.on{color:#1a0e06;font-weight:600}
+.tabs .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--b4);border-radius:11px;transition:transform .3s cubic-bezier(.5,1.4,.5,1)}
+.tabs.reg .pill{transform:translateX(100%)}
+label{display:block;color:var(--mute);font-size:13px;margin:12px 0 5px}
+.in{width:100%;background:#0a0603;border:1px solid var(--b2);border-radius:13px;padding:13px 14px;outline:0;transition:border .2s,box-shadow .2s}
+.in:focus{border-color:var(--b4);box-shadow:0 0 0 3px rgba(201,138,75,.18)}
+.btn{width:100%;margin-top:16px;padding:14px;border-radius:14px;font-weight:600;color:#1a0e06;background:linear-gradient(135deg,var(--b5),var(--b4));transition:transform .15s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.6}
+.err{color:var(--red);min-height:20px;margin-top:10px;font-size:14px}
+
+/* app */
+.app{max-width:560px;margin:0 auto;padding-bottom:96px}
+.app .scene{height:128px}
+.app .brand{position:absolute;left:16px;top:12px;font-size:34px;z-index:2}
+.who{position:absolute;right:12px;top:10px;z-index:2;font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.who button{border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:rgba(0,0,0,.4)}
+.sec{padding:16px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+.chip{padding:8px 16px;border-radius:30px;border:1px solid var(--line);color:var(--mute);white-space:nowrap;transition:all .2s}
+.chip.on{background:var(--b4);color:#1a0e06;border-color:var(--b4);font-weight:600}
+.dish,.line,.order{background:rgba(24,14,8,.85);border:1px solid var(--line);border-radius:18px;margin-bottom:10px;animation:pop .35s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.dish{display:flex;gap:12px;padding:12px}
+.pic{width:76px;height:76px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:40px;background:radial-gradient(circle at 30% 25%,var(--b3),var(--b1))}
+.info{flex:1;min-width:0}
+.info b{font-weight:600;font-size:16px}
+.info p{color:var(--mute);font-size:13px;line-height:1.3;margin:2px 0 8px}
+.foot{display:flex;justify-content:space-between;align-items:center}
+.pr{font-size:24px;color:var(--b5)}
+.add{padding:8px 20px;border-radius:30px;background:linear-gradient(135deg,var(--b5),var(--b4));color:#1a0e06;font-weight:600}
+.add:active{transform:scale(.94)}
+.step{display:flex;align-items:center;background:#000;border:1px solid var(--b3);border-radius:30px}
+.step button{width:36px;height:34px;font-size:19px;color:var(--b5)}
+.step i{min-width:26px;text-align:center;font-style:normal;font-weight:600}
+.line{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.line .e{font-size:30px}.line .n{flex:1;min-width:0}.line .n b{font-weight:600;display:block}.line .n span{color:var(--mute);font-size:13px}
+.sum{padding:14px;border-radius:18px;border:1px dashed var(--b3);margin:14px 0}
+.sum div{display:flex;justify-content:space-between;color:var(--mute);padding:2px 0}
+.sum .tot{color:var(--ink);font-size:18px;font-weight:600;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.empty{text-align:center;color:var(--mute);padding:44px 10px}
+.empty .big{font-size:26px;color:var(--ink);display:block}
+.order{padding:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row b{font-weight:600}
+.st{font-size:13px;color:var(--b5);background:rgba(255,180,90,.1);padding:3px 10px;border-radius:20px}
+.st.done{color:#8fd19e;background:rgba(143,209,158,.1)}
+.meta{color:var(--mute);font-size:13px;margin:6px 0 10px}
+.track{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.track .ico{font-size:22px}
+.lane{position:relative;flex:1;height:34px;border-bottom:3px dashed var(--b3)}
+.mcar{position:absolute;left:0;bottom:-2px;width:54px;height:23px;overflow:visible;color:var(--b5);transition:left 1s linear}
+.mini{border:1px solid rgba(239,106,80,.35);color:var(--red);padding:7px 14px;border-radius:11px;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(8,4,2,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;max-width:180px;padding:9px 6px;border-radius:14px;color:var(--mute);position:relative;font-weight:500;transition:all .2s}
+nav button.on{background:var(--b2);color:var(--b5)}
+nav em{position:absolute;top:2px;right:18px;min-width:19px;height:19px;border-radius:10px;background:var(--b5);color:#1a0e06;font-size:12px;font-style:normal;font-weight:700;display:grid;place-items:center}
+nav em.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.5)}}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-90px);background:var(--b5);color:#1a0e06;font-weight:600;padding:10px 18px;border-radius:30px;z-index:20;transition:transform .35s cubic-bezier(.3,1.4,.5,1);max-width:90%}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.car{left:20%}}
+
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:560px;background:#120a05;border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto;animation:up .35s cubic-bezier(.2,1,.3,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cancel{width:100%;margin-top:8px;padding:12px;color:var(--mute)}
+.acts{display:flex;gap:8px}
+.mini.ed{border-color:var(--line);color:var(--ink)}
+.addbtn{padding:9px 16px;border-radius:30px;background:linear-gradient(135deg,var(--b5),var(--b4));color:#1a0e06;font-weight:600}
+.pagehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#ffb45a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb45a" stop-opacity="0"/></linearGradient>
+<symbol id="car" viewBox="0 0 120 50" overflow="visible">
+<polygon points="116,30 200,14 200,50" fill="url(#beam)"/>
+<path d="M6 38v-9c0-3 2-5 5-6l22-4 11-12c2-2 4-3 7-3h30c3 0 5 1 7 3l11 12 14 3c3 1 4 3 4 6v10z" fill="currentColor"/>
+<path d="M44 22l8-11h14v11zM70 11h11l9 11H70z" fill="#0a0604" opacity=".85"/>
+<circle cx="30" cy="39" r="9" fill="#0a0604" stroke="#c9a27a" stroke-width="2.5"/><circle cx="92" cy="39" r="9" fill="#0a0604" stroke="#c9a27a" stroke-width="2.5"/>
+<ellipse cx="116" cy="29" rx="4" ry="3" fill="#ffd9a0"/><rect x="4" y="27" width="4" height="4" rx="1" fill="#ef4a3a"/>
+</symbol></defs></svg>
+
+<!-- LOGIN / REGISTER -->
+<main id="auth" class="auth hidden">
+  <div class="scene" id="s1"><div class="sky far"></div><div class="sky"></div><div class="road"></div><h1 class="brand">Midnight<br>Grill</h1></div>
+  <p class="tag">Order in seconds. Watch it drive to your door.</p>
+  <div class="panel">
+    <div class="tabs" id="tabs"><span class="pill"></span><button class="on" data-m="login">Log in</button><button data-m="register">Create account</button></div>
+    <label for="u">Username</label><input class="in" id="u" autocomplete="username" autocapitalize="none">
+    <label for="p">Password</label><input class="in" id="p" type="password" autocomplete="current-password">
+    <div class="err" id="aerr"></div>
+    <button class="btn" id="go">Log in</button>
+  </div>
+</main>
+
+<!-- APP -->
+<main id="app" class="app hidden">
+  <div class="scene" id="s2"><div class="sky far"></div><div class="sky"></div><div class="road"></div>
+    <h1 class="brand">Midnight Grill</h1><div class="who"><span id="who"></span><button id="logout">Log out</button></div></div>
+  <section id="v-menu" class="sec" style="padding-left:0;padding-right:0">
+    <div class="chips" id="chips"></div>
+    <div id="menu" style="padding:14px 14px 0"></div>
+  </section>
+  <section id="v-cart" class="sec hidden">
+    <h2 class="big" style="font-size:30px;margin-bottom:10px">Your cart</h2>
+    <div id="cartlist"></div>
+    <div id="checkout" class="hidden">
+      <div class="sum"><div><span>Subtotal</span><span id="c1"></span></div><div><span>Delivery fee</span><span id="c2"></span></div><div class="tot"><span>Total</span><span id="c3"></span></div></div>
+      <label for="addr">Delivery address</label><input class="in" id="addr" placeholder="House no., street, barangay" autocomplete="street-address">
+      <button class="btn" id="place">Place order</button>
+    </div>
+  </section>
+  <section id="v-orders" class="sec hidden">
+    <h2 class="big" style="font-size:30px;margin-bottom:10px">Your orders</h2>
+    <div id="olist"></div>
+  </section>
+  <section id="v-manage" class="sec hidden">
+    <div class="pagehead"><h2 class="big" style="font-size:30px">Manage menu</h2><button class="addbtn" id="adddish">+ Add dish</button></div>
+    <div id="mlist"></div>
+  </section>
+  <nav><button data-v="menu" class="on">Menu</button><button data-v="cart">Cart<em id="badge" class="hidden">0</em></button><button data-v="orders">Orders</button><button data-v="manage">Manage</button></nav>
+</main>
+<div id="toast" class="toast"></div>
+
+<script>
+const DEFAULTS=[
+{emoji:'🍔',category:'Burgers',name:'Smoky Cheeseburger',descr:'Double patty, cheddar, smoked sauce',price:159},
+{emoji:'🥓',category:'Burgers',name:'Bacon Stack',descr:'Crispy bacon, caramelized onions, brioche',price:189},
+{emoji:'🌯',category:'Burgers',name:'Beef Shawarma Wrap',descr:'Grilled beef, garlic sauce, pickles',price:129},
+{emoji:'🍕',category:'Pizza',name:'Pepperoni Pizza',descr:'12 inch, stretchy mozzarella, spicy pepperoni',price:349},
+{emoji:'🧀',category:'Pizza',name:'Four Cheese Pizza',descr:'Mozzarella, cheddar, parmesan, cream cheese',price:379},
+{emoji:'🍗',category:'Chicken',name:'Crispy Fried Chicken',descr:'2 pieces with gravy and rice',price:149},
+{emoji:'🍢',category:'Chicken',name:'Chicken Skewers',descr:'Charcoal grilled, honey soy glaze',price:119},
+{emoji:'🍟',category:'Chicken',name:'Loaded Fries',descr:'Cheese sauce, bacon bits, scallions',price:99},
+{emoji:'🍜',category:'Noodles',name:'Brown Butter Ramen',descr:'Rich broth, soft egg, chashu pork',price:229},
+{emoji:'🍝',category:'Noodles',name:'Creamy Carbonara',descr:'Bacon, parmesan, black pepper',price:199},
+{emoji:'🥤',category:'Drinks',name:'Iced Mocha',descr:'Espresso, chocolate, cold milk',price:95},
+{emoji:'🧋',category:'Drinks',name:'Brown Sugar Milk Tea',descr:'Tapioca pearls, brown sugar syrup',price:89},
+{emoji:'🍩',category:'Dessert',name:'Chocolate Donut',descr:'Glazed, filled with dark chocolate',price:65},
+{emoji:'🍰',category:'Dessert',name:'Choco Lava Cake',descr:'Warm center, vanilla ice cream',price:119}];
+const FEE=49,TRIP=120; // TRIP = seconds from order to delivery
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const php=n=>'₱'+Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const fail=e=>{throw new Error(e.message||'Something went wrong.')};
+let sb=null,mode='login',cart={},cat='All',orders=[],dishes=[],user='',timer=null,poll=null;
+const byId=id=>dishes.find(d=>d.id==id);
+const carSvg=(cls,color,delay,dur)=>`<svg class="car ${cls}" style="color:${color};animation-delay:${delay}s;${dur?'animation-duration:'+dur+'s':''}"><use href="#car"/></svg>`;
+const COLORS=['#ffb45a','#c98a4b','#8a5a34','#e8d2b0','#a0522d'];
+function cars(el){el.insertAdjacentHTML('beforeend',carSvg('',COLORS[0],0,9)+carSvg('',COLORS[3],-4,11)+carSvg('b rev',COLORS[2],-2,15)+carSvg('b rev',COLORS[4],-9,13)+carSvg('',COLORS[1],-7,8))}
+cars($('#s1'));cars($('#s2'));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2400)}
+function openSheet(html){const v=document.createElement('div');v.className='veil';v.innerHTML='<div class="sheet">'+html+'</div>';document.body.appendChild(v);
+  const close=()=>v.remove();v.onclick=e=>{if(e.target===v)close()};return{v,close}}
+
+/* ---------- auth ---------- */
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;
+  $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$('#tabs').classList.toggle('reg',mode==='register');
+  $('#go').textContent=mode==='login'?'Log in':'Create account';$('#p').autocomplete=mode==='login'?'current-password':'new-password';$('#aerr').textContent=''};
+const mail=u=>u+'@midnightgrill.app';
+async function submitAuth(){
+  const b=$('#go');$('#aerr').textContent='';
+  if(!sb){$('#aerr').textContent='Still loading. Try again in a second.';return}
+  const u=$('#u').value.trim().toLowerCase(),p=$('#p').value;
+  if(!/^[a-z0-9_.]{3,24}$/.test(u)){$('#aerr').textContent='Username: 3-24 letters, numbers, _ or .';return}
+  if(p.length<6){$('#aerr').textContent='Password must be at least 6 characters.';return}
+  b.disabled=true;
+  try{
+    const r=mode==='login'?await sb.auth.signInWithPassword({email:mail(u),password:p}):await sb.auth.signUp({email:mail(u),password:p});
+    if(r.error){let m=r.error.message;if(/invalid login/i.test(m))m='Wrong username or password.';else if(/already/i.test(m))m='That username is already taken.';throw new Error(m)}
+    if(mode==='register')await sb.from('dishes').insert(DEFAULTS);
+    enter(u);
+  }catch(e){$('#aerr').textContent=e.message}finally{b.disabled=false}
+}
+$('#go').onclick=submitAuth;$('#p').onkeydown=e=>{if(e.key==='Enter')submitAuth()};
+$('#logout').onclick=async()=>{try{await sb.auth.signOut()}catch{}clearInterval(timer);clearInterval(poll);$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');$('#tabs button[data-m=login]').click();$('#u').value='';$('#p').value=''};
+
+/* ---------- app shell ---------- */
+async function enter(name){
+  user=name;cart=LS('mg_cart_'+name,{});$('#who').textContent=name;
+  $('#auth').classList.add('hidden');$('#app').classList.remove('hidden');
+  $('#addr').value=LS('mg_addr_'+name,'');
+  show('menu');
+  await Promise.all([loadDishes(),loadOrders()]);
+  clearInterval(timer);timer=setInterval(tick,1000);
+  clearInterval(poll);poll=setInterval(sync,8000);
+}
+function sync(){if(document.hidden||document.querySelector('.veil'))return;loadDishes(true);loadOrders(true)}
+function show(v){
+  ['menu','cart','orders','manage'].forEach(x=>$('#v-'+x).classList.toggle('hidden',x!==v));
+  $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='orders')loadOrders(true);if(v==='manage')renderManage();scrollTo({top:0})
+}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+const count=()=>Object.entries(cart).reduce((a,[id,q])=>a+(byId(id)?q:0),0);
+const sub=()=>Object.entries(cart).reduce((a,[id,q])=>a+(byId(id)?q*byId(id).price:0),0);
+
+/* ---------- dishes ---------- */
+async function loadDishes(quiet){
+  try{const r=await sb.from('dishes').select('*').order('id',{ascending:true});if(r.error)fail(r.error);
+    if(JSON.stringify(r.data)===JSON.stringify(dishes)&&quiet)return;
+    dishes=r.data;renderMenu();renderCart();renderManage()}catch(e){if(!quiet)toast(e.message)}
+}
+function renderMenu(){
+  const cats=['All',...new Set(dishes.map(d=>d.category))];if(!cats.includes(cat))cat='All';
+  $('#chips').innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  const list=dishes.filter(d=>cat==='All'||d.category===cat);
+  $('#menu').innerHTML=list.length?list.map(m=>{const q=cart[m.id]||0;
+    return `<article class="dish"><div class="pic">${esc(m.emoji)}</div><div class="info"><b>${esc(m.name)}</b><p>${esc(m.descr)}</p><div class="foot"><span class="pr">${php(m.price)}</span>${q?`<div class="step" data-id="${m.id}"><button data-a="-1" aria-label="Remove one">−</button><i>${q}</i><button data-a="1" aria-label="Add one">+</button></div>`:`<button class="add" data-id="${m.id}" data-a="1">Add</button>`}</div></div></article>`}).join('')
+   :`<div class="empty"><span class="big">The menu is empty</span>Open the Manage tab to add your dishes.</div>`;
+}
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b){cat=b.dataset.c;renderMenu()}};
+function change(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];save('mg_cart_'+user,cart);renderMenu();renderCart();
+  const bd=$('#badge');bd.classList.remove('bump');void bd.offsetWidth;bd.classList.add('bump')}
+const stepClick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;change((b.closest('[data-id]')||b).dataset.id,+b.dataset.a)};
+$('#menu').onclick=stepClick;$('#cartlist').onclick=stepClick;
+
+function renderManage(){
+  $('#mlist').innerHTML=dishes.length?dishes.map(m=>`<article class="dish" data-id="${m.id}"><div class="pic">${esc(m.emoji)}</div><div class="info"><b>${esc(m.name)}</b><p>${esc(m.category)} · ${esc(m.descr)}</p><div class="foot"><span class="pr">${php(m.price)}</span><div class="acts"><button class="mini ed" data-a="edit">Update</button><button class="mini" data-a="del">Delete</button></div></div></div></article>`).join('')
+   :`<div class="empty"><span class="big">No dishes yet</span>Add your first dish, or start with a sample menu.<br><br><button class="addbtn" id="sample">Add sample menu</button></div>`;
+}
+$('#mlist').onclick=async e=>{
+  if(e.target.id==='sample'){try{const r=await sb.from('dishes').insert(DEFAULTS);if(r.error)fail(r.error);await loadDishes();toast('Sample menu added')}catch(err){toast(err.message)}return}
+  const b=e.target.closest('button[data-a]');if(!b)return;const d=byId(b.closest('[data-id]').dataset.id);
+  if(b.dataset.a==='edit')return dishSheet(d);
+  if(!confirm('Delete “'+d.name+'” from the menu?'))return;
+  try{const r=await sb.from('dishes').delete().eq('id',d.id);if(r.error)fail(r.error);delete cart[d.id];save('mg_cart_'+user,cart);await loadDishes();toast('Deleted')}catch(err){toast(err.message)}
+};
+$('#adddish').onclick=()=>dishSheet();
+function dishSheet(d){
+  const cats=[...new Set(dishes.map(x=>x.category))];
+  const {v,close}=openSheet(`<h2 class="big" style="font-size:28px">${d?'Update dish':'Add dish'}</h2>
+   <label>Dish name</label><input class="in" id="d_n" maxlength="60" value="${esc(d?.name)}">
+   <label>Description</label><input class="in" id="d_d" maxlength="100" value="${esc(d?.descr)}">
+   <div class="two"><div><label>Category</label><input class="in" id="d_c" list="catl" maxlength="24" value="${esc(d?.category||cats[0]||'')}"><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+   <div><label>Emoji</label><input class="in" id="d_e" maxlength="8" value="${esc(d?.emoji||'🍽️')}"></div></div>
+   <label>Price (₱)</label><input class="in" id="d_p" type="number" min="0" step="0.01" inputmode="decimal" value="${d?d.price:''}">
+   <div class="err" id="derr"></div><button class="btn" id="dsave">${d?'Save changes':'Add dish'}</button><button class="cancel" id="dcx">Cancel</button>`);
+  $('#d_n').focus();$('#dcx').onclick=close;
+  $('#dsave').onclick=async()=>{
+    const row={name:$('#d_n').value.trim(),descr:$('#d_d').value.trim(),category:$('#d_c').value.trim()||'Other',emoji:$('#d_e').value.trim()||'🍽️',price:Math.max(0,+$('#d_p').value||0)};
+    if(!row.name){$('#derr').textContent='Enter the dish name.';return}
+    if(!row.price){$('#derr').textContent='Enter a price.';return}
+    $('#dsave').disabled=true;
+    try{const r=d?await sb.from('dishes').update(row).eq('id',d.id):await sb.from('dishes').insert(row);if(r.error)fail(r.error);close();toast(d?'Updated':'Dish added');await loadDishes()}
+    catch(e){$('#derr').textContent=e.message;$('#dsave').disabled=false}
+  };
+}
+
+/* ---------- cart + checkout ---------- */
+function renderCart(){
+  Object.keys(cart).forEach(id=>{if(dishes.length&&!byId(id))delete cart[id]});
+  const n=count(),bd=$('#badge');bd.textContent=n;bd.classList.toggle('hidden',!n);
+  $('#checkout').classList.toggle('hidden',!n);
+  $('#cartlist').innerHTML=n?Object.entries(cart).filter(([id])=>byId(id)).map(([id,q])=>{const m=byId(id);
+    return `<div class="line"><span class="e">${esc(m.emoji)}</span><div class="n"><b>${esc(m.name)}</b><span>${php(m.price*q)}</span></div><div class="step" data-id="${id}"><button data-a="-1">−</button><i>${q}</i><button data-a="1">+</button></div></div>`}).join('')
+   :`<div class="empty"><span class="big">Nothing here yet</span>Pick something hot from the menu.</div>`;
+  $('#c1').textContent=php(sub());$('#c2').textContent=php(FEE);$('#c3').textContent=php(sub()+FEE);
+}
+$('#place').onclick=async()=>{
+  const lines=Object.entries(cart).filter(([id])=>byId(id)).map(([id,q])=>{const m=byId(id);return{id:m.id,name:m.name,emoji:m.emoji,qty:q,price:m.price}});
+  const addr=$('#addr').value.trim();
+  if(!lines.length)return;
+  if(addr.length<5){toast('Enter your delivery address.');return}
+  const b=$('#place');b.disabled=true;
+  try{
+    const r=await sb.from('orders').insert({items:lines,total:sub()+FEE,address:addr});if(r.error)fail(r.error);
+    save('mg_addr_'+user,addr);cart={};save('mg_cart_'+user,cart);renderMenu();renderCart();toast('Order placed. Cooking now!');
+    await loadOrders();show('orders');
+  }catch(e){toast(e.message)}finally{b.disabled=false}
+};
+
+/* ---------- orders ---------- */
+async function loadOrders(quiet){
+  try{const r=await sb.from('orders').select('*').order('created_at',{ascending:false});if(r.error)fail(r.error);
+    if(JSON.stringify(r.data)===JSON.stringify(orders)&&quiet)return;
+    orders=r.data;renderOrders()}catch(e){if(!quiet)toast(e.message)}
+}
+function renderOrders(){
+  $('#olist').innerHTML=orders.length?orders.map(o=>`
+   <article class="order" data-id="${o.id}" data-t="${new Date(o.created_at).getTime()}">
+    <div class="row"><b>Order #${String(o.id).slice(-4)}</b><span class="st">…</span></div>
+    <p class="meta">${esc(o.items.map(i=>i.qty+'× '+i.name).join(', '))}<br>To: ${esc(o.address)}</p>
+    <div class="track"><span class="ico">🍳</span><div class="lane"><svg class="mcar"><use href="#car"/></svg></div><span class="ico">🏠</span></div>
+    <div class="row"><span class="pr">${php(o.total)}</span><div class="acts"><button class="mini ed" data-a="edit">Update</button><button class="mini" data-a="del">Cancel order</button></div></div>
+   </article>`).join(''):`<div class="empty"><span class="big">No orders yet</span>Your orders and their delivery will show up here.</div>`;
+  tick();
+}
+function tick(){
+  $$('.order').forEach(el=>{
+    const s=(Date.now()-(+el.dataset.t))/1000,p=Math.max(0,Math.min(1,s/TRIP)),done=p>=1,left=Math.max(0,Math.ceil(TRIP-s));
+    const st=el.querySelector('.st');
+    st.textContent=done?'Delivered':p<.25?'Preparing your food':'On the way · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+    st.classList.toggle('done',done);
+    el.querySelector('.mcar').style.left='calc((100% - 54px) * '+(p<.25?0:(p-.25)/.75)+')';
+    el.querySelector('[data-a="del"]').textContent=done?'Remove':'Cancel order';
+    el.querySelector('[data-a="edit"]').classList.toggle('hidden',done);
+  });
+}
+$('#olist').onclick=async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const card=b.closest('.order'),o=orders.find(x=>x.id==card.dataset.id);
+  if(b.dataset.a==='edit')return orderSheet(o);
+  if(!confirm(b.textContent+' #'+String(o.id).slice(-4)+'?'))return;
+  try{const r=await sb.from('orders').delete().eq('id',o.id);if(r.error)fail(r.error);
+    orders=orders.filter(x=>x.id!==o.id);renderOrders();toast('Done')}catch(err){toast(err.message)}
+};
+function orderSheet(o){
+  const lines=o.items.map(i=>({...i}));const tot=()=>lines.reduce((a,l)=>a+l.qty*l.price,0)+FEE;
+  const {v,close}=openSheet(`<h2 class="big" style="font-size:28px">Update order #${String(o.id).slice(-4)}</h2><div id="el"></div>
+   <label>Delivery address</label><input class="in" id="ea" maxlength="160" value="${esc(o.address)}">
+   <div class="err" id="eerr"></div><button class="btn" id="esave">Save changes</button><button class="cancel" id="ecx">Close</button>`);
+  const draw=()=>{$('#el').innerHTML=lines.map((l,i)=>`<div class="line"><span class="e">${esc(l.emoji||'🍽️')}</span><div class="n"><b>${esc(l.name)}</b><span>${php(l.price*l.qty)}</span></div><div class="step"><button data-i="${i}" data-d="-1">−</button><i>${l.qty}</i><button data-i="${i}" data-d="1">+</button></div></div>`).join('')+`<div class="sum"><div class="tot"><span>Total incl. ${php(FEE)} delivery</span><span>${php(tot())}</span></div></div>`};
+  draw();$('#ecx').onclick=close;
+  $('#el').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const l=lines[+b.dataset.i];l.qty=Math.max(0,l.qty+(+b.dataset.d));draw()};
+  $('#esave').onclick=async()=>{
+    const items=lines.filter(l=>l.qty>0),address=$('#ea').value.trim();
+    if(!items.length){$('#eerr').textContent='Add at least one item, or cancel the order instead.';return}
+    if(address.length<5){$('#eerr').textContent='Enter your delivery address.';return}
+    $('#esave').disabled=true;
+    try{const r=await sb.from('orders').update({items,address,total:items.reduce((a,l)=>a+l.qty*l.price,0)+FEE}).eq('id',o.id);if(r.error)fail(r.error);close();toast('Order updated');await loadOrders()}
+    catch(e){$('#eerr').textContent=e.message;$('#esave').disabled=false}
+  };
+}
+
+/* ---------- data store (saved in this browser) ---------- */
+let seq=0;
+function localSB(){
+  const hash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const cur=()=>LS('mg_cur',null);
+  const cmp=(a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a).localeCompare(String(b));
+  return{
+    auth:{
+      signUp:async({email,password})=>{const us=LS('mg_users',{});if(us[email])return{error:{message:'already registered'}};us[email]=await hash(password);save('mg_users',us);save('mg_cur',email);return{data:{session:{user:{email}}}}},
+      signInWithPassword:async({email,password})=>{const us=LS('mg_users',{});if(us[email]!==await hash(password))return{error:{message:'Invalid login credentials'}};save('mg_cur',email);return{data:{session:{user:{email}}}}},
+      signOut:async()=>{localStorage.removeItem('mg_cur')},
+      getSession:async()=>({data:{session:cur()?{user:{email:cur()}}:null}})
+    },
+    from:t=>{const key='mg_'+t+'_'+cur(),all=()=>LS(key,[]);return{
+      select:()=>({order:async(c,o)=>({data:all().sort((a,b)=>(o&&o.ascending===false?-1:1)*cmp(a[c],b[c]))})}),
+      insert:async rows=>{const a=all();[].concat(rows).forEach(r=>a.push({id:Date.now()*100+(seq++%100),created_at:new Date().toISOString(),...r}));save(key,a);return{}},
+      update:row=>({eq:async(c,v)=>{save(key,all().map(i=>i[c]==v?{...i,...row}:i));return{}}}),
+      delete:()=>({eq:async(c,v)=>{save(key,all().filter(i=>i[c]!=v));return{}}})
+    }}
+  };
+}
+
+/* ---------- boot ---------- */
+(async()=>{
+  $('#auth').classList.remove('hidden');
+  sb=localSB();
+  const {data}=await sb.auth.getSession();
+  if(data.session)enter(data.session.user.email.split('@')[0]);
+})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&!$('#app').classList.contains('hidden'))sync()});
+</script>
+</body>
+</html>
